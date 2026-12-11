@@ -22,11 +22,23 @@ namespace think\facade {
 }
 namespace app\common\model {
     final class ProductModel {
+        public static $moduleDiscountCouponExclusion = false;
         public function productCalculatePrice($p) {
             $qty=(int)$p['qty'];
             $quote=\addon\six_customer_grade\service\Grades::quote([
                 'client_id'=>7,'product_id'=>(int)$p['product_id'],'scene'=>'host','amount'=>100]);
             $unit=$quote['status']===200 ? $quote['data']['discount'] : '0';
+            if (self::$moduleDiscountCouponExclusion && (int)$p['product_id']===2 && $qty===2) {
+                $hasCoupon=!empty($p['config_options']['promo_code']);
+                return ['status'=>200,'data'=>[
+                    'price'=>'200.00',
+                    'discount'=>$hasCoupon ? '0.00' : $unit,
+                    'price_client_level_discount'=>$hasCoupon ? '0.00' : '20.00',
+                    'price_promo_code_discount'=>$hasCoupon ? '10.00' : '0.00',
+                    'price_total'=>$hasCoupon ? '190.00' : '180.00',
+                    'discount_order_price'=>'100.00','duration'=>2592000,'sub_host'=>[],
+                ]];
+            }
             $gradeTotal=$qty===2 ? '10' : $unit;
             return ['status'=>200,'data'=>['price'=>(string)(100*$qty),'discount'=>$unit,
                 'price_client_level_discount'=>$gradeTotal,
@@ -36,9 +48,19 @@ namespace app\common\model {
 }
 namespace {
     function get_client_id() { return 7; }
+    function hook($name,$param) {
+        if ($name!=='apply_promo_code') throw new \RuntimeException('unexpected hook '.$name);
+        if ($param['product_id']!==2 || !in_array($param['qty'],[1,2],true)
+            || $param['promo_code']!=='SYNTHETIC' || $param['price']!=='100.00'
+            || $param['duration']!==2592000) throw new \RuntimeException('coupon evidence mismatch');
+        return [['status'=>200,'data'=>[
+            'discount'=>'10.00','id'=>1,'exclude_with_client_level'=>1,
+        ]]];
+    }
     function app($key) { return new class { public function getName() { return 'home'; } }; }
     function request() { return new class { public function param($key) { return null; } }; }
     require __DIR__.'/../public/plugins/addon/six_customer_grade/service/Grades.php';
+    require __DIR__.'/../public/plugins/addon/six_customer_grade/service/Quote.php';
     $grade='addon\\six_customer_grade\\service\\Grades';
     $base=['qty'=>1,'price'=>'100','config_options'=>[],'sub_host'=>[['price'=>'10']]];
     foreach (['no_grade'=>[['product_id'=>1]+$base],
@@ -49,4 +71,16 @@ namespace {
         if($result['status']!==200) throw new \RuntimeException($label.': '.($result['msg']??'failed'));
         echo 'PASS '.$label.PHP_EOL;
     }
+    \app\common\model\ProductModel::$moduleDiscountCouponExclusion=true;
+    $entry=['product_id'=>2,'qty'=>2,'price'=>'100.00','sub_host'=>[],
+        'config_options'=>['promo_code'=>'SYNTHETIC','customfield'=>['promo_code'=>'SYNTHETIC']],
+        'customfield'=>['promo_code'=>'SYNTHETIC']];
+    $result=$grade::before(['client_id'=>7,'cart'=>[$entry]]);
+    if (($result['status']??0)!==200) throw new \RuntimeException('module-captured once coupon: '.($result['msg']??'failed'));
+    $property=(new \ReflectionClass($grade))->getProperty('pending');
+    if (PHP_VERSION_ID < 80100) $property->setAccessible(true);
+    $pending=$property->getValue();
+    $cents=array_column($pending['items']??[],'cents');
+    if ($cents!==[0,1000]) throw new \RuntimeException('module-captured once coupon cents: '.json_encode($cents));
+    echo 'PASS module-captured once coupon keeps first coupon and second grade'.PHP_EOL;
 }

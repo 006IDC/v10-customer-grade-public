@@ -1,6 +1,9 @@
 <?php
 use think\facade\Route;
 
+// Public route middleware; only the native new-purchase quote response is adapted.
+app()->middleware->route(\addon\six_customer_grade\middleware\QuoteMiddleware::class);
+
 Route::group(DIR_ADMIN.'/v1', function () {
     foreach ([
         ['get','customer_grade/grade','gradeList','grade_list'],

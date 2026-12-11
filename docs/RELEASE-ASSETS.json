@@ -1,8 +1,8 @@
 {
-  "version": "v1.1.1",
-  "installer": "six_customer_grade-1.1.1.zip",
-  "sha256": "ff36b1fd9fb57fd08e02a91f28de332918d2cfed1f13b039ce36217bb62bf9d0",
+  "version": "v1.1.2",
+  "installer": "six_customer_grade-1.1.2.zip",
+  "sha256": "e2955acc50345e4ebcb776df6d3f5d6b5c60d1a8d2984a9956fe58fb34573798",
   "prerelease": true,
-  "runtime_members": 12,
+  "runtime_members": 14,
   "install_directory": "public/plugins/addon/six_customer_grade"
 }
