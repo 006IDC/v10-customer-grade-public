@@ -201,12 +201,22 @@ final class Grades
             $quote = (new ProductModel())->productCalculatePrice($param);
             $ownQuotes = self::$capturedQuotes;
         } finally {
-            $captured = self::$capturedQuotes;
             self::$capturing = $previousCapturing;
-            self::$capturedQuotes = $previousCapturing
-                ? array_merge($previousQuotes, $captured) : $previousQuotes;
+            self::$capturedQuotes = $previousQuotes;
         }
         return ['quote'=>$quote, 'own_quotes'=>$ownQuotes];
+    }
+
+    /** Keep only the native quote that the adapter actually adopted. */
+    public static function adoptNativeQuote(array $quote): void
+    {
+        if (!self::$capturing) return;
+        self::$capturedQuotes = array_values(array_filter(self::$capturedQuotes,
+            function ($previous) use ($quote) {
+                return $previous['client_id'] !== $quote['client_id']
+                    || $previous['product_id'] !== $quote['product_id'];
+            }));
+        self::$capturedQuotes[] = $quote;
     }
 
     public static function before(array $event): array

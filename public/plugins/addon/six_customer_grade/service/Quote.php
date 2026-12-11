@@ -87,6 +87,7 @@ final class Quote
         $gradeTotal = bcmul((string)$own[0]['discount'], (string)($qty - 1), 2);
         $remaining = bcsub((string)$data['price_total'], $gradeTotal, 2);
         if (bccomp($remaining, '0', 2) < 0) return $result;
+        Grades::adoptNativeQuote($own[0]);
         $result['data']['discount'] = (string)$own[0]['discount'];
         $result['data']['price_client_level_discount'] = $gradeTotal;
         $result['data']['price_total'] = $remaining;

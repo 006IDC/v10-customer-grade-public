@@ -61,7 +61,7 @@ namespace {
     ]]]);
     $app->instance('db', $db);
     think\Model::setEvent($app->event);
-    foreach (['Schema', 'Grades'] as $name) {
+    foreach (['Schema', 'Grades', 'Quote'] as $name) {
         require __DIR__.'/../public/plugins/addon/six_customer_grade/service/'.$name.'.php';
     }
     foreach (['plugin','plugin_hook','product','client','order','order_item','host',

@@ -13,6 +13,9 @@ namespace addon\six_customer_grade\service {
             $GLOBALS['plain_calls'][] = $param;
             return $GLOBALS['captured'];
         }
+        public static function adoptNativeQuote(array $own): void {
+            $GLOBALS['adopted_quotes'][] = $own;
+        }
     }
 }
 namespace think\response {
@@ -73,6 +76,7 @@ namespace {
     function fixture($qty=2) {
         $GLOBALS['client_id']=9; $GLOBALS['app_name']='home';
         $GLOBALS['hook_calls']=[]; $GLOBALS['plain_calls']=[]; $GLOBALS['native_calls']=[];
+        $GLOBALS['adopted_quotes']=[];
         $GLOBALS['coupon_hooks']=[1=>[coupon()],$qty=>[coupon()]];
         $price=number_format(100*$qty,2,'.','');
         $original=['status'=>200,'data'=>[
@@ -95,14 +99,16 @@ namespace {
             'event_promotion'=>'EVENT'], 'customfield'=>['promo_code'=>'SYNTHETIC','module'=>'keep']],$original];
     }
     function unchanged($param, $original, $label) {
-        ok(Quote::adjust($param,$original)===$original,$label);
+        ok(Quote::adjust($param,$original)===$original && !$GLOBALS['adopted_quotes'],$label);
     }
 
     [$param,$original]=fixture(2);
     $result=Quote::adjust($param,$original);
     ok($result['data']['discount']==='10.00'
         && $result['data']['price_client_level_discount']==='10.00'
-        && $result['data']['price_total']==='180.00','two units: one coupon and one grade');
+        && $result['data']['price_total']==='180.00'
+        && $GLOBALS['adopted_quotes']=== [['client_id'=>9,'product_id'=>3,'discount'=>'10.00']],
+        'two units: one coupon and one grade quote adopted');
     ok(count($GLOBALS['hook_calls'])===2 && $GLOBALS['hook_calls'][0]['qty']===1
         && $GLOBALS['hook_calls'][1]['qty']===2
         && $GLOBALS['hook_calls'][0]['price']==='100.00'
