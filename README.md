@@ -20,7 +20,7 @@
 
 ## 安装
 
-本候选仅以 V10 10.7.5 为已验宿主接口基线。PHP 7.4 及以上，启用 BCMath、Mbstring 和 PDO MySQL；数据库使用 InnoDB。其他宿主版本（包括 10.4.6）尚未验证。
+本候选仅以 V10 10.7.5 为已验宿主接口基线。已验 PHP 7.4.34，其他PHP版本未验；启用 BCMath、Mbstring 和 PDO MySQL；数据库使用 InnoDB。其他宿主版本（包括 10.4.6）尚未验证。
 
 1. 备份目标站数据库，停用其他等级折扣提供者。
 2. 将发行包中的 `six_customer_grade` 目录放到 `public/plugins/addon/`。
