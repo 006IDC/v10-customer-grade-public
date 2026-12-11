@@ -77,7 +77,9 @@ namespace {
         'customfield'=>['promo_code'=>'SYNTHETIC']];
     $result=$grade::before(['client_id'=>7,'cart'=>[$entry]]);
     if (($result['status']??0)!==200) throw new \RuntimeException('module-captured once coupon: '.($result['msg']??'failed'));
-    $pending=(new \ReflectionClass($grade))->getProperty('pending')->getValue();
+    $property=(new \ReflectionClass($grade))->getProperty('pending');
+    if (PHP_VERSION_ID < 80100) $property->setAccessible(true);
+    $pending=$property->getValue();
     $cents=array_column($pending['items']??[],'cents');
     if ($cents!==[0,1000]) throw new \RuntimeException('module-captured once coupon cents: '.json_encode($cents));
     echo 'PASS module-captured once coupon keeps first coupon and second grade'.PHP_EOL;
