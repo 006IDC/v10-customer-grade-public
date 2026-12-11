@@ -10,4 +10,6 @@
 
 使用条件：单一等级提供者，先配置商品减免比例和客户等级。不改原生PromoCode4.2.3时，不承诺“单件券、余件等级”正确可用；需要该组合须另核实例授权、准确前像、应用独立最小补丁并复验。安装ZIP不会改厂商文件。
 
-下载 `six_customer_grade-1.1.1.zip` 并核本目录校验文件。源码提交 `4f51f3ef453b8acf6c09f9276dd9a06a8dfaeba4`；安装包SHA256 `ff36b1fd9fb57fd08e02a91f28de332918d2cfed1f13b039ce36217bb62bf9d0`。不要把GitHub自动源码压缩包当作插件安装包。
+下载 `six_customer_grade-1.1.1.zip` 并核本目录校验文件。本地已验候选来源提交（未作为公开 tag 提交）`4f51f3ef453b8acf6c09f9276dd9a06a8dfaeba4`；安装包SHA256 `ff36b1fd9fb57fd08e02a91f28de332918d2cfed1f13b039ce36217bb62bf9d0`。不要把GitHub自动源码压缩包当作插件安装包。
+
+公开源码以本版本 tag 实际指向的提交为准，见对应 GitHub Release 正文中的公开源码链接。
