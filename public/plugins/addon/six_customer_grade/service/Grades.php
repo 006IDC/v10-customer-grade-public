@@ -190,6 +190,25 @@ final class Grades
         return ['status'=>200,'msg'=>'success','data'=>['discount'=>$discount]];
     }
 
+    /** Capture this provider's normal native quote without creating a second pricing rule. */
+    public static function captureNativeQuote(array $param): array
+    {
+        $previousCapturing = self::$capturing;
+        $previousQuotes = self::$capturedQuotes;
+        self::$capturing = true;
+        self::$capturedQuotes = [];
+        try {
+            $quote = (new ProductModel())->productCalculatePrice($param);
+            $ownQuotes = self::$capturedQuotes;
+        } finally {
+            $captured = self::$capturedQuotes;
+            self::$capturing = $previousCapturing;
+            self::$capturedQuotes = $previousCapturing
+                ? array_merge($previousQuotes, $captured) : $previousQuotes;
+        }
+        return ['quote'=>$quote, 'own_quotes'=>$ownQuotes];
+    }
+
     public static function before(array $event): array
     {
         self::$pending = null;
@@ -222,7 +241,7 @@ final class Grades
                 self::$capturedQuotes = [];
                 self::$capturing = true;
                 try {
-                    $quote = (new ProductModel())->productCalculatePrice([
+                    $quote = Quote::calculate([
                         'product_id'=>$pid, 'qty'=>$qty,
                         'config_options'=>$quoteOptions,
                     ]);
