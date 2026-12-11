@@ -2,7 +2,7 @@
 
 **发行版本：** [v1.1.1](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.1)（预发行）。[安装与升级](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [发行验证](docs/RELEASE-1.1.1.md)。
 
-仅支持声明已验的指定10.7.5与PC场景；原生mobile、10.4.6及真实渠道未外推。同公开旧版走原生本地升级，不用卸载重装代替。
+支持指定10.7.5原包；官方默认 PC 主题同时提供响应式手机 H5。具体已验业务见兼容范围，10.4.6、独立 mobile 与第三方主题未验。同公开旧版走原生本地升级，不用卸载重装代替。
 
 
 由零零陆云计算（006IDC）维护的独立客户等级插件，版本 **1.1.1**。用于智简魔方 V10 标准新购流程，安装身份 `SixCustomerGrade / six_customer_grade`。
