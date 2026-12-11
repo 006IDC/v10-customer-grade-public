@@ -12,7 +12,7 @@ final class SixCustomerGrade extends \app\common\lib\Plugin
         'title'=>'V10 用户等级插件（开源版）',
         'description'=>'按客户授予、按商品配置的新购减免',
         'author'=>'006IDC',
-        'version'=>'1.1.0',
+        'version'=>'1.1.1',
     ];
 
     public function install() { Grades::requireSingleProvider(); Schema::install(); return true; }

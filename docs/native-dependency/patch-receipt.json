@@ -1,0 +1,11 @@
+{
+  "dependency": "native PromoCode 4.2.3",
+  "relative_path": "public/plugins/addon/promo_code/model/PromoCodeModel.php",
+  "before_sha256": "729c4714e4eccb43cd73e347910ea1765d05efa532f76dca1b4be1fc44a15242",
+  "candidate_sha256": "be124c4043629e641cb5a3d50978879d52a94abf6415c79b0fa2ad53752e7e7d",
+  "patch_sha256": "4019ad633ba7fc190625cbe9d362662031add56f351a14a4d629647f54d65786",
+  "syntax_exit": 0,
+  "runtime_applied": false,
+  "runtime_unchanged": true,
+  "change": "Preserve and return single_user_once from the existing validated native result; no data writes or private-table adapter"
+}

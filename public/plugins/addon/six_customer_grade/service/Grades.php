@@ -243,10 +243,10 @@ final class Grades
                     return self::failure('商品原生报价包含其他等级折扣');
                 }
                 if (isset($entry['price'])) {
-                    if (!empty($entry['sub_host']) || !is_numeric($entry['price'])
+                    if (!is_numeric($entry['price'])
                         || !isset($quote['data']['price']) || !is_numeric($quote['data']['price'])
-                        || bccomp(bcmul((string)$entry['price'],(string)$qty,2),
-                            (string)$quote['data']['price'],2) !== 0) {
+                        || (empty($entry['sub_host']) && bccomp(bcmul((string)$entry['price'],(string)$qty,2),
+                            (string)$quote['data']['price'],2) !== 0)) {
                         return self::failure('商品结算基数与原生报价不一致');
                     }
                 }
@@ -254,17 +254,14 @@ final class Grades
                 if (!is_numeric($total) || bccomp($total,'0',2) < 0) return self::failure('等级商品折扣报价无效');
                 $fullGradeTotal = bcmul($ownDiscount,(string)$qty,2);
                 $partialGradeTotal = bcmul($ownDiscount,(string)max(0,$qty-1),2);
-                // Core's partial coupon/event rule excludes exactly one host
-                // from the grade, but the quote provides no host ID. An even
-                // split would put grade money on the excluded host.
-                if ($qty > 1 && bccomp($total,'0',2) > 0
+                // Core assigns the once-only coupon/event to the first host;
+                // grade applies to the remaining hosts in native creation order.
+                $partial = $qty > 1 && bccomp($total,'0',2) > 0
                     && bccomp($total,$partialGradeTotal,2) === 0
-                    && bccomp($total,$fullGradeTotal,2) !== 0) {
-                    return self::failure('单用户一次优惠与等级部分互斥，无法确认具体产品归属');
-                }
+                    && bccomp($total,$fullGradeTotal,2) !== 0;
                 if (bccomp($total,'0',2) > 0
                     && (count($own) !== 1
-                        || bccomp($total,$fullGradeTotal,2) !== 0)) {
+                        || (!$partial && bccomp($total,$fullGradeTotal,2) !== 0))) {
                     return self::failure('等级折扣并非当前插件的原生报价');
                 }
                 $remaining = (string)($quote['data']['price_total'] ?? '0');
@@ -274,11 +271,11 @@ final class Grades
                 $cents = (int)round((float)$total * 100);
                 if ($cents > 0) $hasDiscount = true;
             }
-            $per = intdiv($cents,$qty);
+            $per = $grade && !empty($partial) ? (int)round((float)$ownDiscount*100) : intdiv($cents,$qty);
             $remainder = $cents % $qty;
             for ($i=0; $i<$qty; $i++) {
                 $planned[] = ['product_id'=>$pid,
-                    'cents'=>$per + ($i<$remainder ? 1 : 0),
+                    'cents'=>$grade && !empty($partial) ? ($i===0 ? 0 : $per) : $per + ($i<$remainder ? 1 : 0),
                     'grade_id'=>$grade ? (int)$grade['grade_id'] : 0];
             }
         }
@@ -297,8 +294,9 @@ final class Grades
             || $order['type'] !== 'new' || $order['status'] !== 'Unpaid') {
             throw new \RuntimeException('Customer grade order context mismatch');
         }
-        $items = Db::name('order_item')->where('order_id',$orderId)
-            ->where('type','host')->order('id','asc')->select()->toArray();
+        $items = Db::name('order_item')->alias('oi')->join('host h','h.id=oi.host_id')
+            ->where('oi.order_id',$orderId)->where('oi.type','host')->where('h.is_sub',0)
+            ->field('oi.*')->order('oi.id','asc')->select()->toArray();
         $queue = $plan['items'];
         foreach ($items as $item) {
             if (!$queue || (int)$queue[0]['product_id'] !== (int)$item['product_id']) continue;
