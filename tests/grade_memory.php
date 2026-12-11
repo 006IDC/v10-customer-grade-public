@@ -1,0 +1,52 @@
+<?php
+/** In-memory contract probes for native quote totals; no database or mail. */
+namespace think\facade {
+    final class Db { public static function name($name) { return new Query($name); } }
+    final class Query {
+        private $name; private $productId=0;
+        public function __construct($name) { $this->name=$name; }
+        public function alias($x) { return $this; }
+        public function join($x,$on=null) { return $this; }
+        public function field($x) { return $this; }
+        public function where($key,$op,$value=null) {
+            if($key==='p.product_id') $this->productId=(int)($value??$op);
+            return $this;
+        }
+        public function whereIn($key,$value) { return $this; }
+        public function count() { return 0; }
+        public function find() {
+            return $this->name==='addon_six_customer_grade_client' && $this->productId===2
+                ? ['grade_id'=>5,'name'=>'Gold','discount_percent'=>'10'] : null;
+        }
+    }
+}
+namespace app\common\model {
+    final class ProductModel {
+        public function productCalculatePrice($p) {
+            $qty=(int)$p['qty'];
+            $quote=\addon\six_customer_grade\service\Grades::quote([
+                'client_id'=>7,'product_id'=>(int)$p['product_id'],'scene'=>'host','amount'=>100]);
+            $unit=$quote['status']===200 ? $quote['data']['discount'] : '0';
+            $gradeTotal=$qty===2 ? '10' : $unit;
+            return ['status'=>200,'data'=>['price'=>(string)(100*$qty),'discount'=>$unit,
+                'price_client_level_discount'=>$gradeTotal,
+                'price_total'=>(string)(100*$qty-(float)$gradeTotal)]];
+        }
+    }
+}
+namespace {
+    function get_client_id() { return 7; }
+    function app($key) { return new class { public function getName() { return 'home'; } }; }
+    function request() { return new class { public function param($key) { return null; } }; }
+    require __DIR__.'/../public/plugins/addon/six_customer_grade/service/Grades.php';
+    $grade='addon\\six_customer_grade\\service\\Grades';
+    $base=['qty'=>1,'price'=>'100','config_options'=>[],'sub_host'=>[['price'=>'10']]];
+    foreach (['no_grade'=>[['product_id'=>1]+$base],
+        'grade_subhost'=>[['product_id'=>2]+$base],
+        'grade_partial'=>[['product_id'=>2,'qty'=>2,'price'=>'100','config_options'=>[],'sub_host'=>[]]],
+        'mixed_cart'=>[['product_id'=>1]+$base,['product_id'=>2]+$base]] as $label=>$cart) {
+        $result=$grade::before(['client_id'=>7,'cart'=>$cart]);
+        if($result['status']!==200) throw new \RuntimeException($label.': '.($result['msg']??'failed'));
+        echo 'PASS '.$label.PHP_EOL;
+    }
+}

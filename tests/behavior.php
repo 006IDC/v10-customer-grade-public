@@ -12,6 +12,7 @@ namespace app\common\model {
     final class ProductModel extends \think\Model {
         protected $name = 'product';
         public static $amount = '100.00';
+        public static $partial = false;
         public function productCalculatePrice($input) {
             $qty = (int)$input['qty'];
             $discount = \addon\six_customer_grade\service\Grades::quote([
@@ -19,11 +20,12 @@ namespace app\common\model {
                 'scene'=>'host', 'amount'=>self::$amount,
             ]);
             $unit = $discount['data']['discount'] ?? '0.00';
+            $gradeTotal=bcmul($unit, (string)($qty-(self::$partial && $qty>1 ? 1 : 0)), 2);
             return ['status'=>200, 'data'=>[
                 'price'=>bcmul(self::$amount, (string)$qty, 2),
                 'discount'=>$unit,
-                'price_client_level_discount'=>bcmul($unit, (string)$qty, 2),
-                'price_total'=>bcmul(bcsub(self::$amount, $unit, 2), (string)$qty, 2),
+                'price_client_level_discount'=>$gradeTotal,
+                'price_total'=>bcsub(bcmul(self::$amount, (string)$qty, 2),$gradeTotal,2),
             ]];
         }
     }
@@ -62,7 +64,7 @@ namespace {
     foreach (['Schema', 'Grades'] as $name) {
         require __DIR__.'/../public/plugins/addon/six_customer_grade/service/'.$name.'.php';
     }
-    foreach (['plugin','plugin_hook','product','client','order','order_item',
+    foreach (['plugin','plugin_hook','product','client','order','order_item','host',
         'addon_six_customer_grade','addon_six_customer_grade_product',
         'addon_six_customer_grade_client','addon_six_customer_grade_application'] as $table) {
         Db::execute('DROP TABLE IF EXISTS `fixture_'.$table.'`');
@@ -74,6 +76,7 @@ namespace {
         'client'=>'id INT PRIMARY KEY',
         'order'=>'id INT PRIMARY KEY, client_id INT, type VARCHAR(20), status VARCHAR(20), amount DECIMAL(12,2)',
         'order_item'=>'id INT PRIMARY KEY, order_id INT, client_id INT, host_id INT, product_id INT, type VARCHAR(20)',
+        'host'=>'id INT PRIMARY KEY, is_sub INT NOT NULL DEFAULT 0',
     ] as $table=>$columns) {
         Db::execute('CREATE TABLE `fixture_'.$table.'` ('.$columns.') ENGINE=InnoDB');
     }
@@ -121,6 +124,7 @@ namespace {
         ['id'=>401,'order_id'=>301,'client_id'=>101,'host_id'=>501,'product_id'=>201,'type'=>'host'],
         ['id'=>402,'order_id'=>301,'client_id'=>101,'host_id'=>502,'product_id'=>201,'type'=>'host'],
     ]);
+    Db::name('host')->insertAll([['id'=>501,'is_sub'=>0],['id'=>502,'is_sub'=>0]]);
     Db::startTrans();
     try {
         Grades::after(['id'=>301]);
@@ -130,6 +134,32 @@ namespace {
     check(Db::name('addon_six_customer_grade_application')->where('order_id',301)->count() === 2, 'one application per item');
     Grades::after(['id'=>301]);
     check(app\common\model\OrderModel::$calls === 2, 'repeat after event cannot double discount');
+    $parentWithChild=['client_id'=>101,'cart'=>[['product_id'=>201,'qty'=>1,'price'=>'100.00',
+        'config_options'=>[],'sub_host'=>[['price'=>'10.00']]]]];
+    check(Grades::before($parentWithChild)['status']===200,'native sub-host does not reject grade checkout');
+    Db::name('order')->insert(['id'=>302,'client_id'=>101,'type'=>'new','status'=>'Unpaid','amount'=>'110.00']);
+    Db::name('host')->insertAll([['id'=>503,'is_sub'=>0],['id'=>504,'is_sub'=>1]]);
+    Db::name('order_item')->insertAll([
+        ['id'=>403,'order_id'=>302,'client_id'=>101,'host_id'=>503,'product_id'=>201,'type'=>'host'],
+        ['id'=>404,'order_id'=>302,'client_id'=>101,'host_id'=>504,'product_id'=>201,'type'=>'host'],
+    ]);
+    Grades::after(['id'=>302]);
+    check(Db::name('addon_six_customer_grade_application')->where('order_id',302)->count()===1
+        && Db::name('addon_six_customer_grade_application')->where('order_item_id',403)->count()===1,
+        'grade applies only to native parent host, not its sub-host');
+    app\common\model\ProductModel::$partial=true;
+    check(Grades::before($orderInput)['status']===200,'native one-time promotion permits grade on remaining hosts');
+    Db::name('order')->insert(['id'=>303,'client_id'=>101,'type'=>'new','status'=>'Unpaid','amount'=>'200.00']);
+    Db::name('host')->insertAll([['id'=>505,'is_sub'=>0],['id'=>506,'is_sub'=>0]]);
+    Db::name('order_item')->insertAll([
+        ['id'=>405,'order_id'=>303,'client_id'=>101,'host_id'=>505,'product_id'=>201,'type'=>'host'],
+        ['id'=>406,'order_id'=>303,'client_id'=>101,'host_id'=>506,'product_id'=>201,'type'=>'host'],
+    ]);
+    Grades::after(['id'=>303]);
+    check(Db::name('addon_six_customer_grade_application')->where('order_id',303)->count()===1
+        && Db::name('addon_six_customer_grade_application')->where('order_item_id',406)->count()===1,
+        'first promoted host has no grade; second host receives the complete grade discount');
+    app\common\model\ProductModel::$partial=false;
     $invalid = $orderInput;
     $invalid['cart'][0]['price'] = '1.00';
     check(Grades::before($invalid)['status'] === 400, 'untrusted submitted price rejected');
