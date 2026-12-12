@@ -87,6 +87,16 @@ namespace {
         if($result['status']!==200) throw new \RuntimeException($label.': '.($result['msg']??'failed'));
         echo 'PASS '.$label.PHP_EOL;
     }
+    $oversized=['qty'=>1001,'price'=>'100','config_options'=>[],'sub_host'=>[]];
+    $result=$grade::before(['client_id'=>7,'cart'=>[['product_id'=>2]+$oversized]]);
+    if (($result['status']??0)!==400 || strpos($result['msg']??'', '1000')===false) {
+        throw new \RuntimeException('eligible grade quantity above 1000 must fail clearly');
+    }
+    $result=$grade::before(['client_id'=>7,'cart'=>[['product_id'=>1]+$oversized]]);
+    if (($result['status']??0)!==200) {
+        throw new \RuntimeException('ordinary product quantity above grade limit must remain available');
+    }
+    echo 'PASS oversized grade quantity fails clearly'.PHP_EOL;
     \app\common\model\ProductModel::$moduleDiscountCouponExclusion=true;
     $entry=['product_id'=>2,'qty'=>2,'price'=>'100.00','sub_host'=>[],
         'config_options'=>['promo_code'=>'SYNTHETIC','customfield'=>['promo_code'=>'SYNTHETIC']],
