@@ -1,8 +1,10 @@
 # V10 用户等级插件（开源版）
 
-**[下载安装包 six_customer_grade-1.1.5.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.5/six_customer_grade-1.1.5.zip)** · [v1.1.5 正式版](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.5) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-1.1.5.md)
+**[下载安装包 six_customer_grade-1.1.6.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.6/six_customer_grade-1.1.6.zip)** · [v1.1.6 正式版](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.6) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-1.1.6.md)
 
-与商品拼团共用时建议同时升级到拼团 1.0.8。仅使用独立等级时无需安装拼团。
+单行享受等级优惠的商品超过 1000 件时，结算会提示减少数量，避免静默按原价下单。普通商品不受这项限制。
+
+与商品拼团共用时建议同时升级到拼团 1.0.9。仅使用独立等级时无需安装拼团。
 
 将安装 ZIP 的内容解压到 V10 根目录下的 `public/plugins/`，保留包内的 `addon/` 目录。进入后台「应用列表」安装并确认已启用。请跳过 GitHub 自动生成的 Source code。
 
@@ -13,7 +15,7 @@
 支持指定10.7.5原包；官方默认 PC 主题同时提供响应式手机 H5。具体已验业务见兼容范围，10.4.6、独立 mobile 与第三方主题未验。同公开旧版走原生本地升级，不用卸载重装代替。
 
 
-由零零陆云计算（006IDC）维护的独立客户等级插件，版本 **1.1.5**。用于智简魔方 V10 标准新购流程，安装身份 `SixCustomerGrade / six_customer_grade`。
+由零零陆云计算（006IDC）维护的独立客户等级插件，版本 **1.1.6**。用于智简魔方 V10 标准新购流程，安装身份 `SixCustomerGrade / six_customer_grade`。
 
 ## 功能
 

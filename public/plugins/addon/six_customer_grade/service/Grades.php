@@ -254,8 +254,12 @@ final class Grades
             if (!is_array($entry) || !empty($entry['config_options']['host_id'])) continue;
             $pid = (int)($entry['product_id'] ?? 0);
             $qty = (int)($entry['qty'] ?? 1);
-            if ($pid <= 0 || $qty < 1 || $qty > 1000) continue;
+            if ($pid <= 0 || $qty < 1) continue;
             $grade = self::eligible($clientId,$pid);
+            if ($qty > 1000) {
+                if ($grade) return self::failure('等级优惠单次最多支持1000件，请减少数量后重试');
+                continue;
+            }
             $cents = 0;
             if ($grade) {
                 $quoteOptions = self::quoteOptions($entry);
