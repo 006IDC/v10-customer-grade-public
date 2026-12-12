@@ -109,13 +109,16 @@ namespace {
     check(Grades::save(array_replace($input,['products'=>[['product_id'=>202,'discount_percent'=>'10']]]))['status'] === 400, 'hidden product rejected');
     check(Grades::save(array_replace($input,['products'=>[['product_id'=>201,'discount_percent'=>'100']]]))['status'] === 400, 'full amount rejected');
     Db::name('plugin')->insert(['module'=>'addon','name'=>'IdcsmartClientLevel','status'=>1]);
-    check(Grades::quote($event)['status'] === 400, 'registered competing provider rejected without hook');
+    check(Grades::listing()['data']['competing_provider'] === 'IdcsmartClientLevel', 'admin sees active grade provider');
+    check(Grades::quote($event)['status'] === 400, 'registered competing provider yields without hook');
+    check(Grades::before(['client_id'=>101,'cart'=>[['product_id'=>201,'qty'=>1,'config_options'=>[]]]])['status'] === 200,
+        're-enabled competing provider cannot block checkout');
     check(Grades::grant(101,$id)['status'] === 400, 'conflicting assignment rejected');
     check(Grades::save($input,$id)['status'] === 400, 'conflicting activation rejected');
     Db::name('plugin')->where('name','IdcsmartClientLevel')->update(['status'=>0]);
     Db::name('plugin')->insert(['module'=>'addon','name'=>'AnotherGrade','status'=>1]);
     Db::name('plugin_hook')->insert(['module'=>'addon','plugin'=>'AnotherGrade','name'=>'client_discount_by_amount','status'=>1]);
-    check(Grades::quote($event)['status'] === 400, 'unknown active hook provider rejected');
+    check(Grades::quote($event)['status'] === 200, 'unrelated discount hook does not disable grade');
     Db::name('plugin')->where('name','AnotherGrade')->update(['status'=>0]);
     $orderInput = ['client_id'=>101,'cart'=>[['product_id'=>201,'qty'=>2,'config_options'=>[]]]];
     check(Grades::before($orderInput)['status'] === 200, 'new purchase plan');

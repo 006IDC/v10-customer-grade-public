@@ -13,15 +13,18 @@ final class Grades
 
     public static function requireSingleProvider(): void
     {
-        $other = Db::name('plugin_hook')->alias('h')
-            ->join('plugin p','p.name=h.plugin AND p.module=h.module')
-            ->where('h.name','client_discount_by_amount')->where('h.status',1)
-            ->where('p.status',1)->where('h.plugin','<>','SixCustomerGrade')->count();
-        $registered = Db::name('plugin')->where('module','addon')->where('status',1)
-            ->whereIn('name',['IdcsmartClientLevel','SixClientLevel'])->count();
-        if ($other || $registered) {
-            throw new \RuntimeException('另有启用的客户等级折扣提供者，不能同时启用');
+        if (self::competingProvider() !== '') {
+            throw new \RuntimeException('请先停用另一用户等级插件，再启用本插件');
         }
+    }
+
+    private static function competingProvider(): string
+    {
+        // A shared hook is an extension point, not proof that another addon
+        // owns grade pricing. Only known grade implementations are exclusive.
+        $name = Db::name('plugin')->where('module','addon')->where('status',1)
+            ->whereIn('name',['IdcsmartClientLevel','SixClientLevel'])->value('name');
+        return (string)$name;
     }
 
     private static function failure(string $msg): array
@@ -32,12 +35,23 @@ final class Grades
     public static function listing(): array
     {
         $grades = Db::name('addon_six_customer_grade')->order('id','desc')->select()->toArray();
-        foreach ($grades as &$grade) {
-            $grade['products'] = Db::name('addon_six_customer_grade_product')
-                ->where('grade_id',$grade['id'])->field('product_id,discount_percent')
-                ->order('product_id','asc')->select()->toArray();
+        $products = $grades ? Db::name('addon_six_customer_grade_product')
+            ->whereIn('grade_id',array_column($grades,'id'))
+            ->field('grade_id,product_id,discount_percent')
+            ->order('product_id','asc')->select()->toArray() : [];
+        $byGrade = [];
+        foreach ($products as $product) {
+            $gradeId = (int)$product['grade_id'];
+            unset($product['grade_id']);
+            $byGrade[$gradeId][] = $product;
         }
-        return ['status'=>200,'msg'=>'success','data'=>['list'=>$grades]];
+        foreach ($grades as &$grade) {
+            $grade['products'] = $byGrade[(int)$grade['id']] ?? [];
+        }
+        unset($grade);
+        return ['status'=>200,'msg'=>'success','data'=>[
+            'list'=>$grades, 'competing_provider'=>self::competingProvider(),
+        ]];
     }
 
     public static function save(array $input, int $id = 0): array
@@ -179,8 +193,7 @@ final class Grades
             || (float)$event['amount'] <= 0) return self::failure('not applicable');
         $grade = self::eligible($clientId,$productId);
         if (!$grade) return self::failure('not applicable');
-        try { self::requireSingleProvider(); }
-        catch (\RuntimeException $e) { return self::failure('another grade provider is active'); }
+        if (self::competingProvider() !== '') return self::failure('not applicable');
         $amount = bcadd((string)$event['amount'], '0', 2);
         $discount = bcdiv(bcmul($amount, (string)$grade['discount_percent'], 4), '100', 2);
         if (bccomp($discount,'0',2) <= 0) return self::failure('not applicable');
@@ -222,6 +235,9 @@ final class Grades
     public static function before(array $event): array
     {
         self::$pending = null;
+        // V10 can re-enable an installed addon without invoking install().
+        // Let the existing grade provider own the bill; never veto checkout.
+        if (self::competingProvider() !== '') return ['status'=>200];
         $clientId = (int)($event['client_id'] ?? 0);
         if ($clientId <= 0 || (int)get_client_id() !== $clientId
             || app('http')->getName() !== 'home'
@@ -232,7 +248,6 @@ final class Grades
             : (isset($event['param']) && is_array($event['param']) ? [$event['param']] : []);
         $planned = [];
         $hasDiscount = false;
-        $providerChecked = false;
         foreach ($entries as $entry) {
             if (!is_array($entry) || !empty($entry['config_options']['host_id'])) continue;
             $pid = (int)($entry['product_id'] ?? 0);
@@ -241,11 +256,6 @@ final class Grades
             $grade = self::eligible($clientId,$pid);
             $cents = 0;
             if ($grade) {
-                if (!$providerChecked) {
-                    try { self::requireSingleProvider(); }
-                    catch (\Throwable $e) { return self::failure('另有启用的客户等级折扣提供者'); }
-                    $providerChecked = true;
-                }
                 $quoteOptions = self::quoteOptions($entry);
                 if ($quoteOptions === null) return self::failure('等级订单的优惠码或活动组合无法核对');
                 self::$capturedQuotes = [];

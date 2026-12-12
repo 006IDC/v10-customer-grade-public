@@ -13,7 +13,7 @@
       components: { comConfig: comConfig },
       data: function () {
         return {
-          grades: [], loading: false, gradeError: '',
+          grades: [], loading: false, gradeError: '', competingProvider: '',
           columns: [
             { colKey: 'id', title: 'ID', width: 80 },
             { colKey: 'name', title: '等级名称', width: 180 },
@@ -65,6 +65,7 @@
             var data = this.unwrap(await Axios.get('/customer_grade/grade'));
             if (!Array.isArray(data.list)) throw new Error('等级列表格式不正确');
             this.grades = data.list;
+            this.competingProvider = String(data.competing_provider || '');
           } catch (error) {
             this.gradeError = this.errorText(error, error.message || '等级加载失败，请重试');
           } finally { this.loading = false; }

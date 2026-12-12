@@ -13,6 +13,7 @@
   <com-config>
     <t-card class="grade-card" title="用户等级">
       <p class="grade-help">为指定商品设置等级减免比例，并按已知客户 ID 授予等级。10 表示减免 10%；停用等级后，该等级优惠不再使用。</p>
+      <p v-if="competingProvider" class="grade-feedback" role="alert">已启用 {{competingProvider}}。为避免重复减免，本插件暂不参与报价和新购订单；现有等级及客户分配仍保留。停用另一等级插件后，本插件恢复生效。</p>
       <div class="grade-toolbar">
         <t-button theme="primary" @click="openCreate" v-permission="'auth_six_customer_grade_create'">新建等级</t-button>
         <t-button theme="default" :loading="loading" @click="loadGrades">刷新</t-button>
@@ -101,4 +102,4 @@
     </t-dialog>
   </com-config>
 </div>
-<script src="/plugins/addon/six_customer_grade/template/admin/js/index.js?v=1.1.1"></script>
+<script src="/plugins/addon/six_customer_grade/template/admin/js/index.js?v=1.1.4"></script>

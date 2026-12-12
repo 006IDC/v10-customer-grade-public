@@ -1,7 +1,10 @@
 <?php
 /** In-memory contract probes for native quote totals; no database or mail. */
 namespace think\facade {
-    final class Db { public static function name($name) { return new Query($name); } }
+    final class Db {
+        public static $competing = false;
+        public static function name($name) { return new Query($name); }
+    }
     final class Query {
         private $name; private $productId=0;
         public function __construct($name) { $this->name=$name; }
@@ -14,6 +17,9 @@ namespace think\facade {
         }
         public function whereIn($key,$value) { return $this; }
         public function count() { return 0; }
+        public function value($field) {
+            return $this->name==='plugin' && Db::$competing ? 'IdcsmartClientLevel' : null;
+        }
         public function find() {
             return $this->name==='addon_six_customer_grade_client' && $this->productId===2
                 ? ['grade_id'=>5,'name'=>'Gold','discount_percent'=>'10'] : null;
@@ -83,4 +89,14 @@ namespace {
     $cents=array_column($pending['items']??[],'cents');
     if ($cents!==[0,1000]) throw new \RuntimeException('module-captured once coupon cents: '.json_encode($cents));
     echo 'PASS module-captured once coupon keeps first coupon and second grade'.PHP_EOL;
+    \think\facade\Db::$competing=true;
+    $yielded=$grade::quote(['client_id'=>7,'product_id'=>2,'scene'=>'host','amount'=>'100']);
+    if ($yielded['status']!==400 || ($yielded['msg']??'')!=='not applicable') {
+        throw new \RuntimeException('competing grade quote must yield');
+    }
+    $result=$grade::before(['client_id'=>7,'cart'=>[['product_id'=>2]+$base]]);
+    if ($result['status']!==200 || $property->getValue()!==null) {
+        throw new \RuntimeException('competing grade must not veto checkout or retain pending adjustment');
+    }
+    echo 'PASS re-enabled competing grade yields without blocking checkout'.PHP_EOL;
 }
