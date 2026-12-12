@@ -1,6 +1,8 @@
-## 独立用户等级 v1.1.4（预发行）
+## 独立用户等级 v1.1.4（正式版）
 
-**[下载安装包 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip)** · [安装说明](https://github.com/006IDC/v10-customer-grade-public/blob/v1.1.4/docs/INSTALLATION.md) · [兼容范围](https://github.com/006IDC/v10-customer-grade-public/blob/v1.1.4/docs/COMPATIBILITY.md)
+本次将已经验证的同版本安装包转为正式版。安装内容和 SHA-256 保持不变，已安装用户无需重复安装。
+
+**[下载安装包 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip)** · [安装说明](https://github.com/006IDC/v10-customer-grade-public/blob/main/docs/INSTALLATION.md) · [兼容范围](https://github.com/006IDC/v10-customer-grade-public/blob/main/docs/COMPATIBILITY.md)
 
 仅检查已知的等级提供方。误将两个自研版同时启用时，独立版让出折扣，并在后台提示。列表批量查询等级信息。
 
