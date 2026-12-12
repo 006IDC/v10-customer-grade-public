@@ -1,7 +1,7 @@
 {
   "version": "v1.1.4",
   "installer": "six_customer_grade-1.1.4.zip",
-  "prerelease": true,
+  "prerelease": false,
   "runtime_members": 14,
   "install_directory": "public/plugins/addon/six_customer_grade",
   "extract_to": "public/plugins/",

@@ -1,6 +1,6 @@
 # V10 用户等级插件（开源版）
 
-**[下载安装包 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip)** · [v1.1.4 预发行](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.4) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-1.1.4.md)
+**[下载安装包 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip)** · [v1.1.4 正式版](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.4) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-1.1.4.md)
 
 将安装 ZIP 的内容解压到 V10 根目录下的 `public/plugins/`，保留包内的 `addon/` 目录。进入后台「应用列表」安装并确认已启用。请跳过 GitHub 自动生成的 Source code。
 
@@ -18,7 +18,7 @@
 - 管理等级及指定商品的减免比例，比例大于0且小于100%。
 - 搜索客户并授予或撤销等级，分别控制查看、创建、编辑、分配和撤销权限。
 - 新购报价使用原生商品报价、公开优惠码与等级 Hook；订单减免调用原生订单金额调整接口。仅在同一单件券、原价、周期及等级报价均可核对时，补齐其余件的等级减免，不读取其他插件私表或私类。
-- 对原生 `host.is_sub=1` 的附属实例不登记等级减免；原生单户一次优惠码只抵首件时，其余实例可继续享有等级优惠。1.1.2 的附属商品组合以本版最终验收记录为准。
+- 对原生 `host.is_sub=1` 的附属实例不登记等级减免；原生单户一次优惠码只抵首件时，其余实例可继续享有等级优惠。
 - 停用等级、撤销分配影响之后的报价；保留既有订单和独立应用记录。
 - 安装为空，不预置客户、等级、商品、优惠或任何运行数据。
 
@@ -26,14 +26,14 @@
 
 ## 安装
 
-本候选仅以 V10 10.7.5 为已验宿主接口基线。已验 PHP 7.4.34，其他PHP版本未验；启用 BCMath、Mbstring 和 PDO MySQL；数据库使用 InnoDB。其他宿主版本（包括 10.4.6）尚未验证。
+验证基线为 V10 10.7.5。启用 BCMath、Mbstring 和 PDO MySQL；数据库使用 InnoDB。其他宿主版本（包括 10.4.6）尚未验证。
 
 1. 备份目标站数据库，停用其他等级折扣提供者。
 2. 将发行包中的 `six_customer_grade` 目录放到 `public/plugins/addon/`。
 3. 从 V10 原生应用管理安装插件，分配所需管理权限，再打开“用户等级”页面。
 4. 新建等级、设置指定商品减免，先给自己控制的测试客户授予等级，核对报价和待付款订单明细后再用于业务。
 
-本插件依赖宿主提供的 Vue、TDesign、Axios 和通用后台组件，不随包再分发它们。1.1.2 已在**未修补**的原生 PromoCode 4.2.3 前像上验证「一件用单次券、余件用等级」的报价与实际订单；安装 ZIP 不修改厂商文件。旧版独立兼容工具仅留作[历史记录](docs/native-dependency/说明.md)，1.1.2 正常使用无需下载或执行。
+本插件依赖宿主提供的 Vue、TDesign、Axios 和通用后台组件，不随包再分发它们。1.1.2 已在**未修补**的原生 PromoCode 4.2.3 前像上验证「一件用单次券、余件用等级」的报价与实际订单；安装 ZIP 不修改厂商文件。旧版独立兼容工具仅留作[历史记录](docs/native-dependency/说明.md)，当前版本无需运行该工具。
 
 卸载保留本插件四张业务表与历史金额记录，不删除客户和订单。重新安装须核对原有业务数据；本包不提供从旧 `IdcsmartClientLevel` 或 `SixClientLevel` 迁移的功能。
 
@@ -51,4 +51,4 @@
 
 版本 1.1.0 的历史验证范围见 [VALIDATION.md](VALIDATION.md)；1.1.1 的历史整改见[旧记录](docs/remediation-20261210.md)。1.1.2 同包结果见[发行说明](docs/RELEASE-1.1.2.md)。
 
-推送与插件版本一致的 `vX.Y.Z` 标签后，GitHub Actions 自动检查、打包并发布预发行版本。
+主线和合并请求在 PHP 7.4、8.3 下运行检查。发布正式版使用 `vX.Y.Z` 标签，候选版使用 `vX.Y.Z-rc.N`。标签须与入口版本、安装包和发行清单一致。只有候选版将 `prerelease` 设为 `true`。

@@ -1,6 +1,6 @@
 # 独立用户等级 v1.1.4 安装与升级
 
-[下载 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip) · 预发行。可用 Release 附件 `SHA256SUMS.txt` 核对摘要。不要下载 Source code。
+[下载 six_customer_grade-1.1.4.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.4/six_customer_grade-1.1.4.zip) · 正式版。可用 Release 附件 `SHA256SUMS.txt` 核对摘要。不要下载 Source code。
 
 与旧等级整合版二选一。启用后配置商品优惠与客户等级。
 
@@ -8,7 +8,7 @@
 
 入口文件应为 `public/plugins/addon/six_customer_grade/SixCustomerGrade.php`。
 
-同一插件从 1.1.3 升级时，先备份原目录和数据库，按上面的目录覆盖本插件文件，在后台选择「本地升级」，核对版本和原配置。不要卸载重装或替换整个分类目录。
+已安装 1.1.4 的用户无需重复安装。同一插件从 1.1.3 升级时，先备份原目录和数据库，按上面的目录覆盖本插件文件，在后台选择「本地升级」，核对版本和原配置。不要卸载重装或替换整个分类目录。
 
 目标目录：`public/plugins/addon/six_customer_grade`。安装后分配权限；从原生后台导航打开「用户等级」。升级须先保存源码和数据库恢复物，再走原生本地升级，核旧业务，不用卸载重装代替升级。
 
