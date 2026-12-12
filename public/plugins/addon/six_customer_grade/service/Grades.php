@@ -188,7 +188,9 @@ final class Grades
         $productId = (int)($event['product_id'] ?? 0);
         // Core also calls this hook for renewal and changes; this release only
         // owns a new host purchase and must not claim those scenes.
-        if (($event['scene'] ?? '') !== 'host' || (int)get_client_id() !== $clientId
+        // V10 supplies the beneficiary in the pricing event. Checkout ownership
+        // is enforced separately in before() and after().
+        if (($event['scene'] ?? '') !== 'host'
             || !isset($event['amount']) || !is_numeric($event['amount'])
             || (float)$event['amount'] <= 0) return self::failure('not applicable');
         $grade = self::eligible($clientId,$productId);

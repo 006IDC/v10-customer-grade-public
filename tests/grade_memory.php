@@ -6,12 +6,13 @@ namespace think\facade {
         public static function name($name) { return new Query($name); }
     }
     final class Query {
-        private $name; private $productId=0;
+        private $name; private $productId=0; private $clientId=0;
         public function __construct($name) { $this->name=$name; }
         public function alias($x) { return $this; }
         public function join($x,$on=null) { return $this; }
         public function field($x) { return $this; }
         public function where($key,$op,$value=null) {
+            if($key==='a.client_id') $this->clientId=(int)($value??$op);
             if($key==='p.product_id') $this->productId=(int)($value??$op);
             return $this;
         }
@@ -22,7 +23,7 @@ namespace think\facade {
         }
         public function find() {
             return $this->name==='addon_six_customer_grade_client' && $this->productId===2
-                ? ['grade_id'=>5,'name'=>'Gold','discount_percent'=>'10'] : null;
+                ? ['grade_id'=>5,'name'=>'Gold','discount_percent'=>$this->clientId===9 ? '5' : '10'] : null;
         }
     }
 }
@@ -68,6 +69,15 @@ namespace {
     require __DIR__.'/../public/plugins/addon/six_customer_grade/service/Grades.php';
     require __DIR__.'/../public/plugins/addon/six_customer_grade/service/Quote.php';
     $grade='addon\\six_customer_grade\\service\\Grades';
+    // A native pricing hook can quote a group member other than the caller.
+    $member=['client_id'=>9,'product_id'=>2,'scene'=>'host','amount'=>'20.00'];
+    $q=$grade::quote($member);
+    if (($q['data']['discount']??null)!=='1.00') throw new \RuntimeException('wrong member discount');
+    foreach (['renew','upgrade'] as $scene) {
+        if ($grade::quote(['scene'=>$scene]+$member)['status']===200) throw new \RuntimeException('unexpected scene');
+    }
+    if ($grade::quote(['client_id'=>0]+$member)['status']===200) throw new \RuntimeException('missing customer');
+    echo 'PASS native quote uses the specified customer'.PHP_EOL;
     $base=['qty'=>1,'price'=>'100','config_options'=>[],'sub_host'=>[['price'=>'10']]];
     foreach (['no_grade'=>[['product_id'=>1]+$base],
         'grade_subhost'=>[['product_id'=>2]+$base],
