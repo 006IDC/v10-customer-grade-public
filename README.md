@@ -1,11 +1,15 @@
 # V10 用户等级插件（开源版）
 
-**发行候选：** [v1.1.2](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.2)（保留预发行标记，发布后下载）。[安装与升级](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [发行验证](docs/RELEASE-1.1.2.md)。
+**[下载安装包 six_customer_grade-1.1.3.zip](https://github.com/006IDC/v10-customer-grade-public/releases/download/v1.1.3/six_customer_grade-1.1.3.zip)** · [v1.1.3 预发行](https://github.com/006IDC/v10-customer-grade-public/releases/tag/v1.1.3) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-1.1.3.md)
+
+将安装 ZIP 的内容解压到 V10 根目录下的 `public/plugins/`，保留包内的 `addon/` 目录。进入后台「应用列表」安装并确认已启用。请跳过 GitHub 自动生成的 Source code。
+
+入口文件应为 `public/plugins/addon/six_customer_grade/SixCustomerGrade.php`。与旧等级整合版二选一。启用后配置商品优惠与客户等级。
 
 支持指定10.7.5原包；官方默认 PC 主题同时提供响应式手机 H5。具体已验业务见兼容范围，10.4.6、独立 mobile 与第三方主题未验。同公开旧版走原生本地升级，不用卸载重装代替。
 
 
-由零零陆云计算（006IDC）维护的独立客户等级插件，版本 **1.1.2**。用于智简魔方 V10 标准新购流程，安装身份 `SixCustomerGrade / six_customer_grade`。
+由零零陆云计算（006IDC）维护的独立客户等级插件，版本 **1.1.3**。用于智简魔方 V10 标准新购流程，安装身份 `SixCustomerGrade / six_customer_grade`。
 
 ## 功能
 
@@ -41,6 +45,8 @@
 
 ## 发行构建
 
-使用本仓已提交源码运行 `python3 tools/build.py --output dist`，生成只含本插件目录的安装 ZIP、逐文件清单和 SHA256SUMS。构建不读取工作树未提交修改，不包含宿主、测试数据或 Git 历史。安装前核验摘要，再将插件目录放入宿主 `public/plugins/addon/`。
+使用本仓已提交源码运行 `python3 tools/build.py --output dist`，生成含分类目录和本插件的安装 ZIP、逐文件清单和 SHA256SUMS。构建不读取工作树未提交修改，不包含宿主、测试数据或 Git 历史。安装前核验摘要，将安装 ZIP 解压到宿主 `public/plugins/`。
 
 版本 1.1.0 的历史验证范围见 [VALIDATION.md](VALIDATION.md)；1.1.1 的历史整改见[旧记录](docs/remediation-20261210.md)。1.1.2 同包结果见[发行说明](docs/RELEASE-1.1.2.md)。
+
+推送与插件版本一致的 `vX.Y.Z` 标签后，GitHub Actions 自动检查、打包并发布预发行版本。
